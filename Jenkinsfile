@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        REGISTRY = "localhost:5000"
+        REGISTRY   = "localhost:5000"
         IMAGE_NAME = "abh-app"
         PYTHON_EXE = "C:\\Users\\User\\AppData\\Local\\Python\\bin\\python.exe"
         DOCKER_EXE = "C:\\Users\\User\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
@@ -29,7 +29,12 @@ pipeline {
 
         stage('4. Push Image to Registry') {
             steps {
-                bat "\"%DOCKER_EXE%\" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%"
+                bat """
+                if not exist "%WORKSPACE%\\.dockercfg" mkdir "%WORKSPACE%\\.dockercfg"
+                echo {} > "%WORKSPACE%\\.dockercfg\\config.json"
+                set "DOCKER_CONFIG=%WORKSPACE%\\.dockercfg"
+                "%DOCKER_EXE%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%
+                """
             }
         }
     }
